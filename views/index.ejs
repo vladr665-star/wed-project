@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Учебный проект</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.5; }
+    header, footer { background: #f4f4f4; padding: 15px; margin: 10px 0; display: flex; justify-content: space-between; }
+    nav a { margin-right: 15px; text-decoration: none; color: #333; font-weight: bold; }
+    section { border-bottom: 1px solid #ddd; padding: 20px 0; }
+    .gallery-grid { display: flex; gap: 15px; flex-wrap: wrap; }
+    .card { border: 1px solid #ccc; padding: 10px; width: 220px; }
+    .admin-box { background: #fff3cd; padding: 15px; border: 1px solid #ffeeba; margin-bottom: 20px; }
+    input, textarea, button { display: block; margin: 8px 0; padding: 8px; width: 100%; box-sizing: border-box; }
+  </style>
+   <script src="/react.js"></script>
+  <script src="/react-dom.js"></script>
+  <script src="/babel.js"></script>
+</head>
+<body>
+  <header>
+    <strong>Сайт</strong>
+    <nav>
+      <a href="#about">О компании</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#news">Новости</a>
+      <a href="#feedback" onclick="showPhone()">Обратная связь</a>
+      <a href="/admin">Админка</a>
+    </nav>
+  </header>
+
+  <div id="phone-banner" style="display: none; background: #e8f4fd; border: 1px solid #b6d4fe; padding: 12px; margin-bottom: 15px; border-radius: 5px;">
+    📞 Телефон горячей линии компании: <strong>+7 (495) 000-12-34</strong> (звонок бесплатный)
+  </div>
+
+  <% if (isAdmin) { %>
+    <div class="admin-box">
+      <h2>Панель администратора</h2>
+      <form action="/admin/news" method="POST">
+        <h4>Добавить новость</h4>
+        <input type="text" name="title" placeholder="Заголовок" required>
+        <textarea name="text" placeholder="Текст новости" required></textarea>
+        <button type="submit">Опубликовать новость</button>
+      </form>
+      
+      <form action="/admin/gallery" method="POST">
+        <h4>Добавить фото в галерею</h4>
+        <input type="text" name="title" placeholder="Название фото" required>
+        <input type="text" name="url" placeholder="Ссылка на картинку (URL)" required>
+        <button type="submit">Добавить фото</button>
+      </form>
+      <h4>Управление новостями</h4>
+      <% news.forEach(item => { %>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e6dbb9; padding: 5px 0;">
+          <span><%= item.title %></span>
+          <form action="/admin/news/delete" method="POST" style="margin: 0; width: auto;">
+            <input type="hidden" name="id" value="<%= item.id %>">
+            <button type="submit" style="background: #dc3545; color: white; border: none; padding: 4px 10px; cursor: pointer; margin: 0;">Удалить</button>
+          </form>
+        </div>
+      <% }) %>
+      <a href="/">Выйти из режима админки</a>
+    </div>
+  <% } %>
+
+  <section id="about">
+    <h2>О компании</h2>
+    <p>Мы создаем простые, надежные и понятные веб-решения. Этот сайт разработан с использованием слоистой архитектуры, шаблонизатора EJS и библиотеки React.</p>
+  </section>
+
+  <div id="react-root"></div>
+
+  <script id="initial-data" type="application/json">
+    <%- JSON.stringify({ news, gallery }) %>
+  </script>
+  <script>
+    window.__INITIAL_DATA__ = JSON.parse(document.getElementById('initial-data').textContent);
+    function showPhone() {
+      document.getElementById('phone-banner').style.display = 'block';
+    }
+  </script>
+  <script type="text/babel" src="/app.jsx"></script>
+
+  <footer>
+    <span>© 2026 Все права защищены</span>
+    <nav>
+      <a href="#about">О компании</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#news">Новости</a>
+      <a href="#feedback" onclick="showPhone()">Обратная связь</a>
+    </nav>
+  </footer>
+  
+</body>
+</html>
